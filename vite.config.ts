@@ -1,9 +1,23 @@
+import fs from "fs";
 import path from "path";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+function copyStaticAssets(): Plugin {
+  return {
+    name: "copy-static-assets",
+    closeBundle() {
+      const srcDir = path.resolve(__dirname, "assets");
+      const destDir = path.resolve(__dirname, "dist/assets");
+      if (fs.existsSync(srcDir)) {
+        fs.cpSync(srcDir, destDir, { recursive: true, force: false });
+      }
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), copyStaticAssets()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
